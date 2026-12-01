@@ -36,6 +36,11 @@ AI captions are generated with greedy decoding into `data/gen/<model>_<tier>.jso
 | `qwen3vl` | Qwen3-VL-2B-Instruct | generator |
 | `internvl3` | InternVL3-2B | scorer; its captions are used only for the scorer = generator experiment |
 
+**On a GPU (recommended):** open
+[`notebooks/generate_colab.ipynb`](https://colab.research.google.com/github/afurkaan/CapTell/blob/main/captell/notebooks/generate_colab.ipynb)
+in Colab, choose a T4 GPU, and click *Run all*. The captions are saved to Google Drive and the run can be
+resumed. Locally, `bash scripts/generate_all.sh` runs all seven caption sets.
+
 The two prompt tiers:
 - **plain:** "Describe this image in one sentence."
 - **style:** two human COCO captions of other images are given as examples ("write one caption in the same style").
