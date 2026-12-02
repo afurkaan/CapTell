@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else
                     ("cuda" if torch.cuda.is_available() else "cpu"))
+    ap.add_argument("--dtype", choices=["auto", "fp32", "fp16", "bf16"], default="auto")
     ap.add_argument("--out", default="", help="output path (default data/gen/<model>_<tier>.jsonl)")
     args = ap.parse_args()
     if args.model == "florence2" and args.tier == "style":
@@ -111,7 +112,11 @@ def main():
     if not todo:
         return
 
-    if args.device == "cpu":
+    if args.dtype != "auto":
+        dtype = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}[args.dtype]
+    elif args.device == "cpu" or (args.model == "florence2" and args.device.startswith("cuda")
+                                  and not torch.cuda.is_bf16_supported()):
+        # Florence-2's DaViT convs have no fp16 cuDNN kernel on T4 ("unable to find an engine"); 0.8B fits in fp32
         dtype = torch.float32
     elif args.device.startswith("cuda") and torch.cuda.is_bf16_supported():
         dtype = torch.bfloat16                                   # A100 / L4 / RTX 30xx+
